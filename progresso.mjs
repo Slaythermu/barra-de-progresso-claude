@@ -256,6 +256,15 @@ export function telaDeEscolha(m, { colunas = 80, linhas = 24, giro = 0, idioma }
 const simples = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const valido = (campo, valor) => OPCOES[campo].includes(valor);
 
+/**
+ * O tamanho da janela agora. No Windows o Node não avisa quando ela muda (o painel estreitou, foi minimizado) e `columns` fica com a medida
+ * antiga: desenhar nela dobra as linhas e rasga o bicho. `_refreshSize` é quem mede de novo; `getWindowSize` só repete a guardada.
+ */
+export const medir = (janela = process.stdout) => {
+  try { janela._refreshSize(); } catch { /* fica com a última medida */ }
+  return { colunas: janela.columns, linhas: janela.rows };
+};
+
 async function escolher(visual, salvar) {
   const f = doComputador(); let m = { visual, linha: 0 }; let giro = 0;
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -263,7 +272,7 @@ async function escolher(visual, salvar) {
     for (const c of CAMPOS) console.log(`--${NA_LINHA[c]}: ${OPCOES[c].join(', ')}`);
     return;
   }
-  const desenhar = () => process.stdout.write(`\x1b[H${telaDeEscolha(m, { colunas: process.stdout.columns, linhas: process.stdout.rows, giro }).map((x) => `${x}\x1b[K`).join('\n')}\x1b[J`);
+  const desenhar = () => process.stdout.write(`\x1b[H${telaDeEscolha(m, { ...medir(), giro }).map((x) => `${x}\x1b[K`).join('\n')}\x1b[J`);
   process.stdout.write('\x1b[2J\x1b[3J\x1b[H\x1b[?25l'); process.stdin.setRawMode(true); process.stdin.setEncoding('utf8');
   const vivo = setInterval(() => { giro += 1; desenhar(); }, 125); desenhar();
   await new Promise((pronto) => process.stdin.on('data', (t) => {
@@ -306,12 +315,10 @@ async function principal() {
   let e = { titulo: args[0], feito: 0, falhas: 0, total: Number(op('total')) || totais[chave] || 0, certo: Boolean(op('total')), agora: f.comecando };
   const arquivo = join(casa, `${args[0].normalize('NFD').replace(/[^\w]+/g, '-').toLowerCase()}.log`);
   const log = createWriteStream(arquivo); const tty = process.stdout.isTTY;
-  const desenhar = () => {
-    if (!tty) return;
-    const l = quadro({ ...e, segundos: (Date.now() - inicio) / 1000, parado: (Date.now() - novidade) / 1000 }, { colunas: process.stdout.columns, linhas: process.stdout.rows, giro: giro++, visual });
-    process.stdout.write(`\x1b[H${l.map((x) => `${x}\x1b[K`).join('\n')}\x1b[J`); // sem quebra no fim: empurraria a barra para fora da janela
-  };
-  if (tty) { process.stdout.write('\x1b[2J\x1b[3J\x1b[H\x1b[?25l'); process.stdout.on('resize', () => process.stdout.write('\x1b[2J')); }
+  const linhasDoQuadro = () => quadro({ ...e, segundos: (Date.now() - inicio) / 1000, parado: (Date.now() - novidade) / 1000 }, { ...medir(), giro: giro++, visual })
+    .map((x) => `${x}\x1b[K`).join('\n');
+  const desenhar = () => { if (tty) process.stdout.write(`\x1b[H${linhasDoQuadro()}\x1b[J`); }; // sem quebra no fim: empurraria a barra para fora da janela
+  if (tty) process.stdout.write('\x1b[2J\x1b[3J\x1b[H\x1b[?25l');
   const mostrarCursor = () => tty && process.stdout.write('\x1b[?25h');
   const [cmd, ...resto] = args.slice(sep + 1);
   // npm e npx no Windows são .cmd: só abrem por meio do shell, com cada parte entre aspas.
@@ -330,12 +337,15 @@ async function principal() {
   process.on('SIGINT', () => { filho.kill(); mostrarCursor(); process.exit(130); });
   const codigo = await new Promise((r) => { filho.on('close', (c) => r(c ?? 1)); filho.on('error', (x) => { e.agora = x.message; log.write(x.message); r(127); }); });
   clearInterval(vivo);
-  e = { ...e, acabou: true, codigo }; desenhar(); mostrarCursor(); if (tty) process.stdout.write('\n');
+  e = { ...e, acabou: true, codigo };
   if (codigo === 0 && e.feito) { totais[chave] = e.feito; writeFileSync(historico, JSON.stringify(totais, null, 1)); }
   await new Promise((r) => log.end(r));
   if (!tty) console.log(`${args[0]}: ${f.resumo(codigo === 0, e.feito, e.falhas)}, ${relogio((Date.now() - inicio) / 1000)}`);
-  if (codigo) console.log(`\n${semCor(readFileSync(arquivo, 'utf8')).trimEnd().split('\n').slice(-15).join('\n')}`);
-  if (codigo || !tty) console.log(` ${f.detalhes}: ${arquivo}`); // deu certo: a linha a mais tiraria a barra da vista
+  // Os detalhes vêm antes e a barra fica por último: em janela baixinha, só o fim aparece.
+  if (tty) process.stdout.write('\x1b[H\x1b[J');
+  if (codigo) console.log(semCor(readFileSync(arquivo, 'utf8')).trimEnd().split('\n').slice(-15).join('\n'));
+  if (codigo || !tty) console.log(` ${f.detalhes}: ${arquivo}${tty ? '\n' : ''}`);
+  if (tty) { process.stdout.write(`${linhasDoQuadro()}\n`); mostrarCursor(); }
   process.exit(codigo);
 }
 // realpath: o npx chama por um atalho, e o endereço do atalho não é o do arquivo.

@@ -44,6 +44,16 @@ Vale também para o aplicativo do Claude no computador, que usa a mesma configur
 
 Fechar a janela também para o comando. Só continua o que roda em outro computador.
 
+### Pequena, no canto, enquanto você faz outra coisa
+
+No aplicativo do Claude para computador, a barra cabe no pé da coluna da direita (Ambiente, Contexto, Saídas):
+
+1. Abra o painel **Terminal**, na aba **Progresso**.
+2. No alto dele, clique em **Minimizar**. A barra continua rodando, pequena, embaixo de **Saídas**.
+3. Para voltar ao tamanho normal, clique em **Expandir** na caixinha.
+
+É um clique por conversa. A barra se ajusta sozinha a cada mudança de tamanho.
+
 ## Escolher o bicho, as cores e o estilo
 
 ### Pelo Claude

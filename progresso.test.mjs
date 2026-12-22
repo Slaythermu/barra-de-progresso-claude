@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bicho, contar, OPCOES, porcento, quadro, relogio, siri, tecla, telaDeEscolha } from './progresso.mjs';
+import { bicho, contar, medir, OPCOES, porcento, quadro, relogio, siri, tecla, telaDeEscolha } from './progresso.mjs';
 
 const zero = { titulo: 'T', feito: 0, falhas: 0, total: 0, certo: false, agora: '' };
 const ler = (linhas, regras, e = zero) => linhas.reduce((a, l) => contar(a, l, regras), e);
@@ -214,4 +214,14 @@ test('desenha em um terminal de verdade, do começo ao fim', { skip: process.pla
 test('a versão é a mesma no plugin e no pacote', () => {
   const versao = (f) => JSON.parse(readFileSync(join(import.meta.dirname, f), 'utf8')).version;
   assert.equal(versao('.claude-plugin/plugin.json'), versao('package.json'));
+});
+
+test('a janela que muda no meio do trabalho é medida de novo a cada quadro', () => {
+  // No Windows, `columns` fica com a medida antiga até alguém pedir outra.
+  const janela = { columns: 90, rows: 40, agora: [90, 40], _refreshSize() { [this.columns, this.rows] = this.agora; } };
+  assert.deepEqual(medir(janela), { colunas: 90, linhas: 40 });
+  janela.agora = [46, 16]; const m = medir(janela);
+  assert.deepEqual(m, { colunas: 46, linhas: 16 });
+  for (const l of quadro({ ...zero, total: 72, feito: 34, certo: true, segundos: 65 }, m)) assert.ok([...semCor(l)].length < 46, semCor(l));
+  assert.deepEqual(medir({ columns: 50, rows: 12 }), { colunas: 50, linhas: 12 }, 'sem como medir, vale a última');
 });

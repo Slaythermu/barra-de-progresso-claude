@@ -53,6 +53,10 @@ dele. Os testes já valem para qualquer bicho da lista.
 - **99% até acabar.** Só mostra 100% quando o comando termina com sucesso.
 - **O quadro cabe na janela.** Faltando altura, somem primeiro as linhas pequenas; depois os números grandes viram texto.
   Não há quebra de linha no fim do quadro, porque ela empurraria a barra para fora de uma janela da altura exata.
+- **A janela é medida a cada quadro**, com `process.stdout._refreshSize()`. No Windows o Node não avisa quando ela muda de tamanho,
+  e `getWindowSize()` só repete a medida guardada: desenhar na largura antiga dobra as linhas e rasga o bicho.
+- **A barra é a última coisa escrita**, também quando falha: os detalhes vêm antes. Em janela baixinha, como o Terminal minimizado
+  do aplicativo (umas 53 letras por 16 linhas), só o fim aparece.
 - **Meios-blocos.** Cada letra da tela vale dois pontos de altura (`▀▄█`), e no siri também dois de largura (`▘▝▖▗`). São os
   mesmos caracteres que o Claude Code usa.
 - **256 cores.** O Terminal do Mac não entende cores de 24 bits.

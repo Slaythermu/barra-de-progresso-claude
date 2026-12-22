@@ -19,7 +19,8 @@ A barra só se desenha em um terminal de verdade.
 
 - **Aplicativo do Claude (aba Code):** use a ferramenta do painel Terminal (`run_in_terminal`), em uma aba só, chamada
   "Progresso", reaproveitada a cada trabalho. Mande o link dela na conversa: `[Abrir o progresso](#terminal/<id da aba>)`.
-  Ali o comando aceita só letras sem acento: escreva o título sem acento.
+  Ali o comando aceita só letras sem acento: escreva o título sem acento. No primeiro trabalho da conversa, mostre esse painel e
+  diga em uma linha que **Minimizar**, no alto dele, põe a barra no pé da coluna da direita.
 - **Claude Code no terminal:** a ferramenta Bash não mostra animação. Dê o comando pronto para a pessoa rodar em outra
   janela. Se ela preferir que você rode, use a barra do mesmo jeito: em vez da tela inteira, você recebe só uma linha
   com o resultado e, se falhar, as últimas 15 linhas.

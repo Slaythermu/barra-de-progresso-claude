@@ -87,7 +87,7 @@ sem abrir o menu: `node progresso.mjs --salvar --bicho gato --cor rosa`.
 | ![Barra roxa em 49% e siri dançando](docs/imagens/andando.png) | ![Barra parada em 45% e siri de olhos fechados](docs/imagens/parado.png) |
 | **Está andando.** A luz corre e o siri dança | **Faz mais de 2 minutos sem novidade.** Pode ser uma parte lenta, pode ter travado |
 | ![Barra verde em 100% e siri de garras para cima](docs/imagens/certo.png) | ![Barra vermelha e siri de pernas para o ar](docs/imagens/falhou.png) |
-| **Terminou bem** | **Deu problema.** As últimas linhas do comando aparecem embaixo |
+| **Terminou bem** | **Deu problema.** As últimas linhas do comando aparecem em cima da barra |
 
 ## Limites
 
