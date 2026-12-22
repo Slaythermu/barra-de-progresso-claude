@@ -1,0 +1,12 @@
+{
+  "name": "barra-de-progresso-claude",
+  "version": "1.0.0",
+  "description": "Barra de progresso grande para comandos demorados, feita para acompanhar o Claude trabalhando.",
+  "type": "module",
+  "bin": { "progresso": "progresso.mjs" },
+  "files": ["progresso.mjs"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "repository": "github:Slaythermu/barra-de-progresso-claude",
+  "license": "MIT"
+}

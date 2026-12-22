@@ -1,0 +1,108 @@
+# Barra de progresso para o Claude
+
+Uma barra grande no terminal, para você ver de longe quanto falta, há quanto tempo está rodando e se travou ou não.
+Feita para acompanhar o Claude trabalhando, mas serve para qualquer comando demorado.
+
+![A barra andando até 100%, com números grandes, relógio e um siri dançando ao lado](docs/demonstracao.gif)
+
+- **Serve para qualquer comando:** testes, compilação, instalação, envio de arquivos, programas seus.
+- **Não finge que está andando:** a luz e o siri só se mexem enquanto há novidade. Depois de 2 minutos sem nada novo, o
+  siri fecha os olhos e a barra diz há quanto tempo está assim.
+- **Um arquivo só, sem dependências.** Precisa do [Node](https://nodejs.org) 20 ou mais novo. Windows, Mac e Linux.
+
+*[In English](#in-english)*
+
+## Instalar no Claude
+
+No terminal do computador, um comando de cada vez:
+
+```
+claude plugin marketplace add Slaythermu/barra-de-progresso-claude
+```
+
+```
+claude plugin install progresso@barra-de-progresso
+```
+
+Abra uma sessão nova do Claude. Daí em diante ele usa a barra sozinho em tudo que passa de uns 20 segundos. Para pedir
+na hora, escreva "roda com a barra" ou `/progresso:barra`.
+
+Outros jeitos de instalar, atualizar e remover estão no [guia de uso](docs/guia-de-uso.md).
+
+## Usar sem o Claude
+
+Nada para instalar:
+
+```
+npx github:Slaythermu/barra-de-progresso-claude "Testes" -- npm test
+```
+
+Ou baixe o `progresso.mjs` e rode com o Node:
+
+```
+node progresso.mjs "Baixar fotos" --total 200 --contar "^salvo" -- python baixar.py
+```
+
+Primeiro o título, depois as opções, depois `--` e o comando.
+
+| Opção | Para que serve |
+| --- | --- |
+| `--total 200` | Quantos passos são, quando a saída do comando não diz |
+| `--contar "regex"` | Quais linhas contam como um passo feito |
+| `--falha "regex"` | Quais linhas são uma falha |
+
+Testes do Playwright, do Node, do pytest, do Jest e do Vitest não precisam de opção nenhuma. Em um programa seu, basta
+imprimir linhas como `[12/200] foto.jpg`.
+
+## O que a tela diz
+
+| Você vê | Significa |
+| --- | --- |
+| Luz correndo, siri dançando, "trabalhando, não travou" | Está tudo andando |
+| Luz parada, siri de olhos fechados, "sem novidade há 00:03:10" | Pode ser uma parte lenta, pode ter travado |
+| Verde, siri de garras para cima, "TERMINOU, TUDO CERTO" | Acabou bem |
+| Vermelho, siri de pernas para o ar, "TERMINOU COM PROBLEMA" | Falhou; as últimas linhas aparecem embaixo |
+
+## Limites
+
+- A animação precisa de um terminal de verdade. Quando a saída vai para um arquivo ou para outro programa, aparece só uma
+  linha com o resultado.
+- No aplicativo do Claude para computador, a barra aparece no painel **Terminal**. No Claude Code de terminal, os comandos
+  que o Claude roda não têm tela própria: ele te passa o comando para rodar em outra janela.
+- Comando com `|` ou `&&` precisa de um shell: `-- sh -c "a && b"`, ou `-- cmd /c "a && b"` no Windows.
+
+## Documentação
+
+- [Guia de uso](docs/guia-de-uso.md): instalar, acompanhar, atualizar, remover e resolver problemas.
+- [Documentação técnica](docs/documentacao-tecnica.md): como funciona por dentro, decisões, testes e novas versões.
+
+## In English
+
+A large terminal progress bar for any long-running command, made to watch Claude work: percentage, count, clock, and a
+crab that dances only while there is real progress. On-screen messages follow your computer's language (Portuguese, or
+English for everyone else). One file, no dependencies, Node 20+, Windows, macOS and Linux.
+
+Install it in Claude Code, then start a new session:
+
+```
+claude plugin marketplace add Slaythermu/barra-de-progresso-claude
+```
+
+```
+claude plugin install progresso@barra-de-progresso
+```
+
+Or use it on its own:
+
+```
+npx github:Slaythermu/barra-de-progresso-claude "Tests" -- npm test
+```
+
+Playwright, Node, pytest, Jest and Vitest output is understood as is. For your own scripts, print lines like
+`[12/200] item`, or pass `--total N`, `--contar "regex"` (lines that count as a step) and `--falha "regex"` (lines that
+are failures) before the `--`.
+
+## Licença e aviso
+
+[MIT](LICENSE). Projeto independente, sem vínculo com a Anthropic. O siri é uma homenagem ao mascote do Claude Code; o nome
+Claude e o mascote são da Anthropic. *Independent project, not affiliated with Anthropic.*
