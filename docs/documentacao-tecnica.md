@@ -65,7 +65,9 @@ dele. Os testes já valem para qualquer bicho da lista.
 
 ## Testes
 
-`npm test` roda em qualquer sistema. No GitHub eles rodam no Windows, no Mac e no Linux, com Node 20 e 24. No Mac e no Linux
+`npm test` roda em qualquer sistema. No GitHub eles rodam no Windows e no Linux, com Node 20 e 24, a cada envio.
+Para rodar no Mac, abra **Actions**, **Testes no Mac**, **Run workflow**: não é automático porque o GitHub costuma ficar sem
+Mac livre e avisava falha à toa. No Mac e no Linux
 há também um teste que abre um terminal de verdade (pelo comando `script`) e confere o que foi desenhado.
 
 Para conferir o plugin: `claude plugin validate .`

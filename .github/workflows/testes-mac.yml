@@ -1,0 +1,15 @@
+# Só quando alguém pede: o GitHub vive sem Mac livre, cancela o teste e manda e-mail de falha à toa.
+name: Testes no Mac
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm test
