@@ -47,7 +47,7 @@ Fechar a janela também para o comando. Só continua o que roda em outro computa
 ## Escolher o bicho, as cores e o estilo
 
 ### Pelo Claude
-Peça, por exemplo: "troca o bicho da barra para o Calistae, com a barra rosa". Ele salva a escolha.
+Peça, por exemplo: "troca o bicho da barra para o Caliztae, com a barra rosa". Ele salva a escolha.
 
 ### Pelo menu
 1. No terminal, na pasta onde está o `progresso.mjs`, rode `node progresso.mjs --escolher`.
@@ -55,7 +55,7 @@ Peça, por exemplo: "troca o bicho da barra para o Calistae, com a barra rosa". 
 3. Aperte **seta para a direita** ou **para a esquerda** para trocar. O exemplo em cima muda na hora.
 4. Aperte **Enter** para salvar, ou **Esc** para sair sem mudar nada.
 
-![O menu, com o Calistae escolhido](imagens/escolher.png)
+![O menu, com o Caliztae escolhido](imagens/escolher.png)
 
 A escolha vale para todos os projetos deste computador, a partir da próxima vez que a barra abrir. Se a janela for baixa, o
 menu mostra uma linha por vez.
@@ -64,7 +64,7 @@ menu mostra uma linha por vez.
 Ponha as opções antes do `--`: `node progresso.mjs "Testes" --bicho cachorro --cor azul --estilo pontos -- npm test`.
 
 ### O que há para escolher
-- **Bicho:** `calistae`, `gato`, `cachorro`, `coelho`, `sapo`, `siri`. O Calistae é o gatinho branco de laço rosa, e o único
+- **Bicho:** `caliztae`, `gato`, `cachorro`, `coelho`, `sapo`, `siri`. O Caliztae é o gatinho branco de laço rosa, e o único
   que anda com o nome embaixo.
 - **Cor da barra** (`--cor`): `padrao`, `ciano`, `azul`, `roxo`, `rosa`, `laranja`, `amarelo`, `branco`. Não há verde nem
   vermelho: a barra fica verde quando termina bem e vermelha quando há falha, seja qual for a cor escolhida.
@@ -96,7 +96,7 @@ Com o plugin, ele usa a barra sozinho. Se não usar, peça: "roda com a barra de
 | Fica em 99% | O total é uma estimativa da última vez, e desta vez há mais passos. Vai a 100% quando acabar de verdade |
 | A contagem não anda | A barra não reconhece as linhas do seu programa. Use `--contar`, ou imprima `[feito/total] item` |
 | Os números grandes viraram texto | A janela está pequena. Aumente a altura para 12 linhas ou mais |
-| O bicho não aparece | A janela está estreita ou baixa. Precisa de umas 40 letras de largura e 11 linhas de altura. Para caber o nome do Calistae, 41 de largura |
+| O bicho não aparece | A janela está estreita ou baixa. Precisa de umas 40 letras de largura e 11 linhas de altura. Para caber o nome do Caliztae, 41 de largura |
 | O bicho branco some no fundo claro | Escolha outra **Cor do bicho**, como `cinza` |
 | Quero ver tudo que o comando escreveu | Abra `.claude/ferramentas/progresso-dados`, na sua pasta pessoal: há um arquivo `.log` por título |
 

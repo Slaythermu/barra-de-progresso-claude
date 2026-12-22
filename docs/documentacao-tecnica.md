@@ -9,7 +9,7 @@
 | `skills/barra/SKILL.md` | O que o Claude lê para saber quando e como usar a barra |
 | `.claude-plugin/plugin.json` | Faz do repositório um plugin do Claude Code |
 | `.claude-plugin/marketplace.json` | Faz do repositório o próprio catálogo do plugin, para instalar direto do GitHub |
-| `docs/demonstracao.gif`, `docs/calistae.gif`, `docs/demonstracao.mp4`, `docs/imagens/`, `.claude-plugin/icon.png` | Animação, vídeo, prints e ícone. Feitos por `docs/gerar-imagens.py`, que desenha a saída da própria ferramenta |
+| `docs/demonstracao.gif`, `docs/caliztae.gif`, `docs/demonstracao.mp4`, `docs/imagens/`, `.claude-plugin/icon.png` | Animação, vídeo, prints e ícone. Feitos por `docs/gerar-imagens.py`, que desenha a saída da própria ferramenta |
 | `package.json` | Permite rodar com `npx github:...`; não está publicado no npm |
 
 ## Como funciona
@@ -45,8 +45,8 @@ dele. Os testes já valem para qualquer bicho da lista.
 
 - **Sem barra verde nem vermelha.** Essas cores dizem que terminou bem ou que falhou.
 - **Os bichos andam de letra em letra; o siri, de meia em meia.** Uma letra do terminal só tem duas cores, e com passo de
-  meia letra o laço do Calistae mudaria de forma a cada passo.
-- **O título fica no espaço do relógio quando há nome.** Assim ele não muda de tamanho enquanto o Calistae anda.
+  meia letra o laço do Caliztae mudaria de forma a cada passo.
+- **O título fica no espaço do relógio quando há nome.** Assim ele não muda de tamanho enquanto o Caliztae anda.
 
 - **A animação depende de novidade.** Uma animação que nunca para não diria se travou. Com 120 segundos sem saída nova, a luz
   para e o bicho fecha os olhos.

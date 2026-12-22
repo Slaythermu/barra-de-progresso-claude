@@ -61,14 +61,14 @@ imprimir linhas como `[12/200] foto.jpg`.
 
 ## Escolher o bicho, as cores e o estilo
 
-![O gatinho Calistae, branco de laço rosa, andando com o nome embaixo](docs/calistae.gif)
+![O gatinho Caliztae, branco de laço rosa, andando com o nome embaixo](docs/caliztae.gif)
 
 Baixe o `progresso.mjs`, rode `node progresso.mjs --escolher` e use as setas. **Enter** salva para todos os projetos. No
-Claude com o plugin, basta pedir: "troca o bicho da barra para o Calistae".
+Claude com o plugin, basta pedir: "troca o bicho da barra para o Caliztae".
 
 | Opção | O que pode ser |
 | --- | --- |
-| `--bicho` | `calistae`, `gato`, `cachorro`, `coelho`, `sapo`, `siri` |
+| `--bicho` | `caliztae`, `gato`, `cachorro`, `coelho`, `sapo`, `siri` |
 | `--cor` | `padrao`, `ciano`, `azul`, `roxo`, `rosa`, `laranja`, `amarelo`, `branco` |
 | `--cor-bicho` | `natural`, as cores acima (menos `padrao`), `verde`, `cinza`, `marrom` |
 | `--estilo` | `cheia`, `blocos`, `fina`, `pontos`, `degrade` |
@@ -128,7 +128,7 @@ Playwright, Node, pytest, Jest and Vitest output is understood as is. For your o
 `[12/200] item`, or pass `--total N`, `--contar "regex"` (lines that count as a step) and `--falha "regex"` (lines that
 are failures) before the `--`.
 
-Run `node progresso.mjs --escolher` to pick a pet (`calistae`, `gato` cat, `cachorro` dog, `coelho` rabbit, `sapo` frog,
+Run `node progresso.mjs --escolher` to pick a pet (`caliztae`, `gato` cat, `cachorro` dog, `coelho` rabbit, `sapo` frog,
 `siri` crab), bar color, pet color and bar style. Use the arrow keys, then Enter to save.
 
 ## Autor, licença e aviso

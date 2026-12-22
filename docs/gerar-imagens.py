@@ -26,13 +26,13 @@ g = 14;
 const falhou = [...conta(24, (i) => tela(60 + i, 90 + i, { falhas: i > 14 ? 1 : 0 })), [tela(95, 115, { falhas: 1, acabou: true, codigo: 1 }), 28]];
 g = 15; const andando = tela(47, 67);
 const doBicho = (visual, giro) => quadro({ titulo: 'Testes do projeto', feito: 47, falhas: 0, total, certo: true, agora: 'ok 47 cadastro de clientes', segundos: 67, parado: 0 }, { colunas: 54, linhas: 12, giro, idioma: 'pt', visual });
-const calistae = Array.from({ length: 96 }, (_, i) => quadro({ titulo: 'Testes do projeto', feito: i, falhas: 0, total, certo: true, agora: `ok ${i} cadastro de clientes`, segundos: i * 1.4, parado: 0 }, { colunas: 54, linhas: 12, giro: i, idioma: 'pt', visual: { bicho: 'calistae', cor: 'rosa' } }));
-const fim = (codigo) => quadro({ titulo: 'Testes do projeto', feito: 95, falhas: codigo, total, certo: true, acabou: true, codigo, agora: '', segundos: 134, parado: 0 }, { colunas: 54, linhas: 12, giro: 0, idioma: 'pt', visual: { bicho: 'calistae', cor: 'rosa' } });
+const caliztae = Array.from({ length: 96 }, (_, i) => quadro({ titulo: 'Testes do projeto', feito: i, falhas: 0, total, certo: true, agora: `ok ${i} cadastro de clientes`, segundos: i * 1.4, parado: 0 }, { colunas: 54, linhas: 12, giro: i, idioma: 'pt', visual: { bicho: 'caliztae', cor: 'rosa' } }));
+const fim = (codigo) => quadro({ titulo: 'Testes do projeto', feito: 95, falhas: codigo, total, certo: true, acabou: true, codigo, agora: '', segundos: 134, parado: 0 }, { colunas: 54, linhas: 12, giro: 0, idioma: 'pt', visual: { bicho: 'caliztae', cor: 'rosa' } });
 const humores = ['vivo', 'vivo', 'dormindo', 'festa', 'caiu'];
 const galeria = OPCOES.bicho.flatMap((n) => { const q = humores.map((h, i) => bicho(n, i ? 40 : 4, 10, h).linhas); return [0, 1, 2, 3].map((l) => (l === 3 ? n.padEnd(10) : ' '.repeat(10)) + q.map((x) => x[l]).join('')); });
 const estilos = OPCOES.estilo.flatMap((estilo, i) => [`${estilo}`, doBicho({ estilo, cor: OPCOES.cor[i + 1] }, 28)[0], '']);
-const menu = telaDeEscolha({ visual: { bicho: 'calistae', cor: 'rosa', corBicho: 'natural', estilo: 'pontos' }, linha: 0 }, { colunas: 54, linhas: 24, giro: 150, idioma: 'pt' });
-console.log(JSON.stringify({ calistae, fim: fim(0), novos: { calistae: calistae[47], bichos: galeria, estilos, escolher: menu }, certo, parado, falhou, prints: { andando, parado: parado[30][0], certo: certo.at(-1)[0], falhou: falhou.at(-1)[0] }, festa: siri(0, 9, 'festa') }));
+const menu = telaDeEscolha({ visual: { bicho: 'caliztae', cor: 'rosa', corBicho: 'natural', estilo: 'pontos' }, linha: 0 }, { colunas: 54, linhas: 24, giro: 150, idioma: 'pt' });
+console.log(JSON.stringify({ caliztae, fim: fim(0), novos: { caliztae: caliztae[47], bichos: galeria, estilos, escolher: menu }, certo, parado, falhou, prints: { andando, parado: parado[30][0], certo: certo.at(-1)[0], falhou: falhou.at(-1)[0] }, festa: siri(0, 9, 'festa') }));
 """
 
 def fonte(tamanho, *nomes):
@@ -86,11 +86,11 @@ dados = json.loads(subprocess.run(['node', '--input-type=module', '-e', CENAS], 
 for nome, linhas in dados['prints'].items(): desenhar(linhas).save(f'docs/imagens/{nome}.png', optimize=True)
 for nome, linhas in dados['novos'].items(): desenhar(linhas, len(linhas), 62 if nome == 'bichos' else COLUNAS).save(f'docs/imagens/{nome}.png', optimize=True)
 
-# Animação do Calistae, para o README.
-cal = [desenhar(l) for l in dados['calistae']] + [desenhar(dados['fim'])]
+# Animação do Caliztae, para o README.
+cal = [desenhar(l) for l in dados['caliztae']] + [desenhar(dados['fim'])]
 amostra = Image.new('RGB', (cal[0].width, cal[0].height * 2)); amostra.paste(cal[47]); amostra.paste(cal[-1], (0, cal[0].height))
 cal = [q.quantize(palette=amostra.quantize(64), dither=Image.Dither.NONE) for q in cal]
-cal[0].save('docs/calistae.gif', save_all=True, append_images=cal[1:], duration=[125] * 96 + [3000], loop=0, optimize=True)
+cal[0].save('docs/caliztae.gif', save_all=True, append_images=cal[1:], duration=[125] * 96 + [3000], loop=0, optimize=True)
 
 # Animação do README: só a primeira cena.
 quadros = [(desenhar(linhas), vezes) for linhas, vezes in dados['certo']]

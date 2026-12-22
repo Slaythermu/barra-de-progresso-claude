@@ -98,7 +98,7 @@ const tom = (n) => `\x1b[38;5;${n}m`;
 // passos (pernas, rabo e orelha). O enfeite não pode mudar de lugar dentro da letra: cada letra só tem duas cores.
 const GATO = ['...##......##.....', '...##########..2.1', '...##o####o##..2#1', '...##########..##.', '...#############..', '...1212..2121.....'];
 const DESENHOS = {
-  calistae: { tom: 255, nome: 'Calistae', pontos: ['...##.....BB.BB...', '...########BBB...1', ...GATO.slice(2)] },
+  caliztae: { tom: 255, nome: 'Caliztae', pontos: ['...##.....BB.BB...', '...########BBB...1', ...GATO.slice(2)] },
   gato: { tom: 179, pontos: GATO },
   cachorro: { tom: 137, pontos: ['....##########....', '.################.', '.##.##o####o##.##.', '.##.####..####.##.', '....############2.', '....1212..2121....'] },
   coelho: { tom: 252, pontos: ['.....##....11.....', '.....##....##22...', '....##########....', '....##o####o##....', '....############..', '....1221..1221....'] },

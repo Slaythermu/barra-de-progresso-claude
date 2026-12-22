@@ -91,9 +91,9 @@ test('cada bicho tem um desenho próprio, e cada humor também', () => {
   for (const n of OPCOES.bicho) assert.equal(new Set(['dormindo', 'festa', 'caiu'].map((h) => desenho(n, h))).size, 3, n);
 });
 
-test('o laço do Calistae não pinta de rosa o rabo nem o olho', () => {
+test('o laço do Caliztae não pinta de rosa o rabo nem o olho', () => {
   for (const humor of ['vivo', 'dormindo', 'festa', 'caiu']) for (let giro = 0; giro < 64; giro += 1) {
-    const { linhas } = bicho('calistae', giro, 23, humor); // o laço tem 7 pontos: em meias letras rosa, nunca muito mais que isso
+    const { linhas } = bicho('caliztae', giro, 23, humor); // o laço tem 7 pontos: em meias letras rosa, nunca muito mais que isso
     const rosa = linhas.join('').match(/\x1b\[38;5;211m(\x1b\[48;5;255m)?[^\x1b]/g).map((c) => c.at(-1)).join('');
     const pontos = [...rosa].reduce((n, c) => n + (' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'.indexOf(c).toString(2).match(/1/g) ?? []).length, 0);
     assert.ok(pontos >= 6 && pontos <= 8, `${humor} ${giro}: ${pontos}`);
@@ -107,14 +107,14 @@ test('todo bicho para quando não há novidade', () => {
   }
 });
 
-test('o nome Calistae acompanha só o gatinho Calistae, sempre inteiro e dentro da janela', () => {
+test('o nome Caliztae acompanha só o gatinho Caliztae, sempre inteiro e dentro da janela', () => {
   const lugares = new Set();
   for (const colunas of [41, 46, 54, 80]) for (const titulo of ['T', 'Um título muito comprido que não cabe ao lado do gatinho']) for (let giro = 0; giro < 64; giro += 1) {
-    const l = tela({ bicho: 'calistae' }, { titulo }, { colunas, giro }).map(semCor); const nome = l.filter((x) => x.includes('♥ Calistae'));
+    const l = tela({ bicho: 'caliztae' }, { titulo }, { colunas, giro }).map(semCor); const nome = l.filter((x) => x.includes('♥ Caliztae'));
     assert.equal(nome.length, 1); assert.ok([...nome[0]].length < colunas); if (colunas === 54) lugares.add(nome[0].indexOf('♥'));
   }
   assert.ok(lugares.size > 5, 'o nome anda junto');
-  for (const n of OPCOES.bicho.filter((x) => x !== 'calistae')) assert.ok(!tela({ bicho: n }).join('').includes('Calistae'));
+  for (const n of OPCOES.bicho.filter((x) => x !== 'caliztae')) assert.ok(!tela({ bicho: n }).join('').includes('Caliztae'));
 });
 
 test('a cor da barra muda, mas vermelho e verde continuam avisando falha e fim', () => {
@@ -149,7 +149,7 @@ test('menu: as setas trocam a linha e o valor, e dão a volta', () => {
 
 test('menu: cabe na janela e mostra a linha escolhida', () => {
   for (let linhas = 7; linhas <= 30; linhas += 1) for (const colunas of [30, 54, 100]) for (let linha = 0; linha < 4; linha += 1) {
-    const l = telaDeEscolha({ visual: { bicho: 'calistae', cor: 'rosa', corBicho: 'natural', estilo: 'pontos' }, linha }, { colunas, linhas, idioma: 'pt' }).map(semCor);
+    const l = telaDeEscolha({ visual: { bicho: 'caliztae', cor: 'rosa', corBicho: 'natural', estilo: 'pontos' }, linha }, { colunas, linhas, idioma: 'pt' }).map(semCor);
     assert.ok(l.length <= linhas, `${linhas}: ${l.length}`); for (const x of l) assert.ok([...x].length < colunas, x);
     assert.equal(l.filter((x) => x.startsWith('>')).length, 1);
   }
@@ -171,16 +171,16 @@ test('roda o comando, conta os passos e devolve o código de saída dele', () =>
 
 test('salva a escolha, usa nas próximas vezes e aceita acento', () => {
   const arquivo = join(casa, '.claude', 'ferramentas', 'progresso-dados', 'preferencias.json');
-  const r = rodar(ferramenta, '--salvar', '--bicho', 'Calistae', '--estilo', 'degradê'); assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(JSON.parse(readFileSync(arquivo, 'utf8')), { bicho: 'calistae', estilo: 'degrade' });
+  const r = rodar(ferramenta, '--salvar', '--bicho', 'Caliztae', '--estilo', 'degradê'); assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(arquivo, 'utf8')), { bicho: 'caliztae', estilo: 'degrade' });
   assert.equal(rodar(ferramenta, '--salvar', '--cor', 'rosa').status, 0);
-  assert.deepEqual(JSON.parse(readFileSync(arquivo, 'utf8')), { bicho: 'calistae', estilo: 'degrade', cor: 'rosa' }, 'não apaga o que já estava escolhido');
-  assert.match(rodar(ferramenta, '--escolher').stdout, /calistae[\s\S]*rosa/, 'sem terminal, lista as opções e a escolha');
+  assert.deepEqual(JSON.parse(readFileSync(arquivo, 'utf8')), { bicho: 'caliztae', estilo: 'degrade', cor: 'rosa' }, 'não apaga o que já estava escolhido');
+  assert.match(rodar(ferramenta, '--escolher').stdout, /caliztae[\s\S]*rosa/, 'sem terminal, lista as opções e a escolha');
 });
 
 test('opção que não existe: explica quais existem e não roda o comando', () => {
   const r = rodar(ferramenta, 'T', '--bicho', 'dragao', '--', 'node', '-e', 'console.log("rodou")');
-  assert.equal(r.status, 2); assert.match(r.stderr, /dragao[\s\S]*calistae[\s\S]*cachorro/); assert.ok(!r.stdout.includes('rodou'));
+  assert.equal(r.status, 2); assert.match(r.stderr, /dragao[\s\S]*caliztae[\s\S]*cachorro/); assert.ok(!r.stdout.includes('rodou'));
 });
 
 test('preferências estragadas não impedem o trabalho', () => {

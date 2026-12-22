@@ -37,7 +37,7 @@ A barra só se desenha em um terminal de verdade.
 Salve o que a pessoa pediu; o que não for citado continua como está, e vale para todos os projetos:
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/progresso.mjs" --salvar --bicho calistae --cor rosa --cor-bicho natural --estilo pontos
+node "${CLAUDE_PLUGIN_ROOT}/progresso.mjs" --salvar --bicho caliztae --cor rosa --cor-bicho natural --estilo pontos
 ```
 
 Para ver as opções e a escolha atual, rode com `--escolher` na ferramenta Bash. No painel Terminal, o mesmo `--escolher` abre
