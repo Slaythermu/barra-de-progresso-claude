@@ -3,7 +3,7 @@
   "displayName": "Barra de progresso",
   "version": "1.0.0",
   "description": "Barra de progresso grande para comandos demorados: %, contagem, relógio e um siri que dança enquanto o trabalho anda.",
-  "author": { "name": "Slaythermu", "url": "https://github.com/Slaythermu" },
+  "author": { "name": "Bruno Silva", "url": "https://github.com/Slaythermu" },
   "homepage": "https://github.com/Slaythermu/barra-de-progresso-claude",
   "repository": "https://github.com/Slaythermu/barra-de-progresso-claude",
   "license": "MIT",

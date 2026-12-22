@@ -1,7 +1,7 @@
 {
   "name": "barra-de-progresso",
   "description": "Barra de progresso grande para acompanhar o Claude trabalhando.",
-  "owner": { "name": "Slaythermu", "url": "https://github.com/Slaythermu" },
+  "owner": { "name": "Bruno Silva", "url": "https://github.com/Slaythermu" },
   "plugins": [
     {
       "name": "progresso",

@@ -8,5 +8,6 @@
   "scripts": { "test": "node --test" },
   "engines": { "node": ">=20" },
   "repository": "github:Slaythermu/barra-de-progresso-claude",
+  "author": "Bruno Silva (https://github.com/Slaythermu)",
   "license": "MIT"
 }

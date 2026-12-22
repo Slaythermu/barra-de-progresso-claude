@@ -9,7 +9,7 @@
 | `skills/barra/SKILL.md` | O que o Claude lê para saber quando e como usar a barra |
 | `.claude-plugin/plugin.json` | Faz do repositório um plugin do Claude Code |
 | `.claude-plugin/marketplace.json` | Faz do repositório o próprio catálogo do plugin, para instalar direto do GitHub |
-| `.claude-plugin/icon.png`, `docs/demonstracao.gif` | Feitos por `docs/gerar-imagens.py` |
+| `docs/demonstracao.gif`, `docs/demonstracao.mp4`, `docs/imagens/`, `.claude-plugin/icon.png` | Animação, vídeo, prints e ícone. Feitos por `docs/gerar-imagens.py`, que desenha a saída da própria ferramenta |
 | `package.json` | Permite rodar com `npx github:...`; não está publicado no npm |
 
 ## Como funciona

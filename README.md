@@ -5,6 +5,8 @@ Feita para acompanhar o Claude trabalhando, mas serve para qualquer comando demo
 
 ![A barra andando até 100%, com números grandes, relógio e um siri dançando ao lado](docs/demonstracao.gif)
 
+**[▶ Ver o vídeo](docs/demonstracao.mp4)** (34 segundos): andando, sem novidade, terminando bem e com problema.
+
 - **Serve para qualquer comando:** testes, compilação, instalação, envio de arquivos, programas seus.
 - **Não finge que está andando:** a luz e o siri só se mexem enquanto há novidade. Depois de 2 minutos sem nada novo, o
   siri fecha os olhos e a barra diz há quanto tempo está assim.
@@ -56,12 +58,12 @@ imprimir linhas como `[12/200] foto.jpg`.
 
 ## O que a tela diz
 
-| Você vê | Significa |
+| | |
 | --- | --- |
-| Luz correndo, siri dançando, "trabalhando, não travou" | Está tudo andando |
-| Luz parada, siri de olhos fechados, "sem novidade há 00:03:10" | Pode ser uma parte lenta, pode ter travado |
-| Verde, siri de garras para cima, "TERMINOU, TUDO CERTO" | Acabou bem |
-| Vermelho, siri de pernas para o ar, "TERMINOU COM PROBLEMA" | Falhou; as últimas linhas aparecem embaixo |
+| ![Barra roxa em 49% e siri dançando](docs/imagens/andando.png) | ![Barra parada em 45% e siri de olhos fechados](docs/imagens/parado.png) |
+| **Está andando.** A luz corre e o siri dança | **Faz mais de 2 minutos sem novidade.** Pode ser uma parte lenta, pode ter travado |
+| ![Barra verde em 100% e siri de garras para cima](docs/imagens/certo.png) | ![Barra vermelha e siri de pernas para o ar](docs/imagens/falhou.png) |
+| **Terminou bem** | **Deu problema.** As últimas linhas do comando aparecem embaixo |
 
 ## Limites
 
@@ -102,7 +104,10 @@ Playwright, Node, pytest, Jest and Vitest output is understood as is. For your o
 `[12/200] item`, or pass `--total N`, `--contar "regex"` (lines that count as a step) and `--falha "regex"` (lines that
 are failures) before the `--`.
 
-## Licença e aviso
+## Autor, licença e aviso
 
-[MIT](LICENSE). Projeto independente, sem vínculo com a Anthropic. O siri é uma homenagem ao mascote do Claude Code; o nome
+Feito por **[Bruno Silva](https://github.com/Slaythermu)**. Licença [MIT](LICENSE): pode usar, mudar e compartilhar, mantendo o
+aviso de autoria.
+
+Projeto independente, sem vínculo com a Anthropic. O siri é uma homenagem ao mascote do Claude Code; o nome
 Claude e o mascote são da Anthropic. *Independent project, not affiliated with Anthropic.*
