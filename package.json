@@ -1,6 +1,6 @@
 {
   "name": "barra-de-progresso-claude",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Barra de progresso grande para comandos demorados, feita para acompanhar o Claude trabalhando.",
   "type": "module",
   "bin": { "progresso": "progresso.mjs" },

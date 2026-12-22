@@ -13,6 +13,8 @@ novidade, terminando bem e com problema.
   siri fecha os olhos e a barra diz há quanto tempo está assim.
 - **Um arquivo só, sem dependências.** Precisa do [Node](https://nodejs.org) 20 ou mais novo. Windows, Mac e Linux.
 
+- **Do seu jeito:** seis bichos, oito cores e cinco estilos de barra. [Veja como escolher](#escolher-o-bicho-as-cores-e-o-estilo).
+
 *[In English](#in-english)*
 
 ## Instalar no Claude
@@ -56,6 +58,27 @@ Primeiro o título, depois as opções, depois `--` e o comando.
 
 Testes do Playwright, do Node, do pytest, do Jest e do Vitest não precisam de opção nenhuma. Em um programa seu, basta
 imprimir linhas como `[12/200] foto.jpg`.
+
+## Escolher o bicho, as cores e o estilo
+
+![O gatinho Calistae, branco de laço rosa, andando com o nome embaixo](docs/calistae.gif)
+
+Baixe o `progresso.mjs`, rode `node progresso.mjs --escolher` e use as setas. **Enter** salva para todos os projetos. No
+Claude com o plugin, basta pedir: "troca o bicho da barra para o Calistae".
+
+| Opção | O que pode ser |
+| --- | --- |
+| `--bicho` | `calistae`, `gato`, `cachorro`, `coelho`, `sapo`, `siri` |
+| `--cor` | `padrao`, `ciano`, `azul`, `roxo`, `rosa`, `laranja`, `amarelo`, `branco` |
+| `--cor-bicho` | `natural`, as cores acima (menos `padrao`), `verde`, `cinza`, `marrom` |
+| `--estilo` | `cheia`, `blocos`, `fina`, `pontos`, `degrade` |
+
+Antes do `--`, a opção vale só daquela vez: `node progresso.mjs "Testes" --bicho gato --cor rosa -- npm test`. Para salvar
+sem abrir o menu: `node progresso.mjs --salvar --bicho gato --cor rosa`.
+
+| Bichos | Estilos |
+| --- | --- |
+| ![Os seis bichos andando, parados, cochilando, comemorando e caídos](docs/imagens/bichos.png) | ![Os cinco estilos de barra](docs/imagens/estilos.png) |
 
 ## O que a tela diz
 
@@ -104,6 +127,9 @@ npx github:Slaythermu/barra-de-progresso-claude "Tests" -- npm test
 Playwright, Node, pytest, Jest and Vitest output is understood as is. For your own scripts, print lines like
 `[12/200] item`, or pass `--total N`, `--contar "regex"` (lines that count as a step) and `--falha "regex"` (lines that
 are failures) before the `--`.
+
+Run `node progresso.mjs --escolher` to pick a pet (`calistae`, `gato` cat, `cachorro` dog, `coelho` rabbit, `sapo` frog,
+`siri` crab), bar color, pet color and bar style. Use the arrow keys, then Enter to save.
 
 ## Autor, licença e aviso
 

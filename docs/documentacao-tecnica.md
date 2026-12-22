@@ -9,27 +9,47 @@
 | `skills/barra/SKILL.md` | O que o Claude lê para saber quando e como usar a barra |
 | `.claude-plugin/plugin.json` | Faz do repositório um plugin do Claude Code |
 | `.claude-plugin/marketplace.json` | Faz do repositório o próprio catálogo do plugin, para instalar direto do GitHub |
-| `docs/demonstracao.gif`, `docs/demonstracao.mp4`, `docs/imagens/`, `.claude-plugin/icon.png` | Animação, vídeo, prints e ícone. Feitos por `docs/gerar-imagens.py`, que desenha a saída da própria ferramenta |
+| `docs/demonstracao.gif`, `docs/calistae.gif`, `docs/demonstracao.mp4`, `docs/imagens/`, `.claude-plugin/icon.png` | Animação, vídeo, prints e ícone. Feitos por `docs/gerar-imagens.py`, que desenha a saída da própria ferramenta |
 | `package.json` | Permite rodar com `npx github:...`; não está publicado no npm |
 
 ## Como funciona
 
 1. `principal` separa o título, as opções e o comando, e abre o comando como processo filho.
 2. Cada linha que ele escreve vai para o arquivo `.log` e passa por `contar`, que atualiza feitos, total e falhas.
-3. A cada 125 ms, `quadro` monta as linhas da tela a partir desses números, e `siri` desenha o bicho.
+3. A cada 125 ms, `quadro` monta as linhas da tela a partir desses números, e `bicho` desenha o mascote (`siri` cuida do siri, que mexe as garras).
 4. No fim, sai com o mesmo código de saída do comando. Se deu certo, guarda a quantidade em `totais.json`, para estimar a
    próxima vez.
 
-`contar`, `porcento`, `quadro` e `siri` não leem nada de fora: recebem valores e devolvem texto. Por isso dá para testar
+`contar`, `porcento`, `quadro`, `bicho`, `siri`, `tecla` e `telaDeEscolha` não leem nada de fora: recebem valores e devolvem texto. Por isso dá para testar
 sem abrir terminal.
 
 De onde sai o total, em ordem: `[n/total]` na saída, `Running N tests` (Playwright) ou `collected N items` (pytest),
 `--total`, e a última vez que o mesmo título rodou na mesma pasta.
 
+## Bichos, cores e estilos
+
+- `OPCOES` lista o que existe; o menu, as opções e os avisos de erro saem dela.
+- A escolha fica em `~/.claude/ferramentas/progresso-dados/preferencias.json`. Vale, em ordem: a opção do comando, a escolha
+  salva, o padrão (siri, cor padrão, estilo cheia). Valor desconhecido no arquivo é ignorado; no comando, é erro (código 2) e
+  nada roda.
+- `--escolher` abre o menu: `tecla` calcula o próximo estado e `telaDeEscolha` desenha. Sem terminal de verdade, só lista as
+  opções e a escolha atual, o que serve para o Claude consultar.
+
+**Bicho novo:** acrescente em `DESENHOS` seis linhas de 18 pontos, olhando para a esquerda, e a cor natural (`tom`, das 256).
+`#` é o corpo, `o` olho, `B` enfeite rosa, `1` e `2` o que aparece só em um dos dois passos. Com `nome`, o nome anda embaixo
+dele. Os testes já valem para qualquer bicho da lista.
+
+**Cor nova:** acrescente em `TONS` (barra e bicho) ou em `TONS_DO_BICHO` (só bicho). **Estilo novo:** acrescente em `ESTILOS`.
+
 ## Decisões
 
+- **Sem barra verde nem vermelha.** Essas cores dizem que terminou bem ou que falhou.
+- **Os bichos andam de letra em letra; o siri, de meia em meia.** Uma letra do terminal só tem duas cores, e com passo de
+  meia letra o laço do Calistae mudaria de forma a cada passo.
+- **O título fica no espaço do relógio quando há nome.** Assim ele não muda de tamanho enquanto o Calistae anda.
+
 - **A animação depende de novidade.** Uma animação que nunca para não diria se travou. Com 120 segundos sem saída nova, a luz
-  para e o siri fecha os olhos.
+  para e o bicho fecha os olhos.
 - **99% até acabar.** Só mostra 100% quando o comando termina com sucesso.
 - **O quadro cabe na janela.** Faltando altura, somem primeiro as linhas pequenas; depois os números grandes viram texto.
   Não há quebra de linha no fim do quadro, porque ela empurraria a barra para fora de uma janela da altura exata.

@@ -5,6 +5,9 @@
  *
  *   node progresso.mjs "Título" [--total N] [--contar "regex"] [--falha "regex"] -- comando args...
  *
+ *   node progresso.mjs --escolher                      abre o menu de bicho, cores e estilo
+ *   node progresso.mjs --salvar --bicho gato --cor rosa  guarda a escolha; antes do "--" vale só daquela vez
+ *
  * De onde sai a %:
  *  - linhas "[3/95]" na saída do comando;
  *  - testes do Playwright (lê "Running N tests") e do Node, pytest, jest/vitest;
@@ -25,12 +28,16 @@ const FRASES = {
     certo: 'TERMINOU, TUDO CERTO', errado: 'TERMINOU COM PROBLEMA', parado: 'sem novidade há', vivo: 'trabalhando, não travou',
     falhas: (n) => `${n} FALHA${n > 1 ? 'S' : ''}`, progresso: 'Progresso', detalhes: 'Detalhes',
     resumo: (certo, feito, falhas) => `${certo ? 'certo' : 'com problema'}, ${feito} feitos, ${falhas} falhas`,
+    bicho: 'Bicho', cor: 'Cor da barra', corBicho: 'Cor do bicho', estilo: 'Estilo', ajuda: 'Setas trocam, Enter salva, Esc sai', exemplo: 'Testes do projeto',
+    salvo: 'Escolha salva', atual: 'Escolha atual', naoTem: (op, valor, lista) => `--${op} "${valor}" não existe. Opções: ${lista}`,
   },
   en: {
     uso: 'Usage: progresso.mjs "Title" [--total N] [--contar "regex"] [--falha "regex"] -- command', comecando: 'starting...',
     certo: 'DONE, ALL GOOD', errado: 'FINISHED WITH ERRORS', parado: 'no news for', vivo: 'working, not stuck',
     falhas: (n) => `${n} FAILED`, progresso: 'Progress', detalhes: 'Details',
     resumo: (certo, feito, falhas) => `${certo ? 'ok' : 'with errors'}, ${feito} done, ${falhas} failed`,
+    bicho: 'Pet', cor: 'Bar color', corBicho: 'Pet color', estilo: 'Style', ajuda: 'Arrows change, Enter saves, Esc quits', exemplo: 'Project tests',
+    salvo: 'Saved', atual: 'Current choice', naoTem: (op, valor, lista) => `--${op} "${valor}" does not exist. Options: ${lista}`,
   },
 };
 const doComputador = () => FRASES[/^pt/i.test(Intl.DateTimeFormat().resolvedOptions().locale) ? 'pt' : 'en'];
@@ -81,7 +88,40 @@ const grande = (texto) => [0, 2, 4].map((i) => {
 // O siri do Claude Code, em pontinhos de meia letra: 18 de largura por 5 de altura, com espaço para pular.
 const PONTOS = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█'; // 1: em cima à esquerda, 2: em cima à direita, 4 e 8: embaixo
 const LARGURA_DO_SIRI = 9;
-const LARANJA = '\x1b[38;5;173m'; // das 256 cores: o Terminal do Mac não entende as de 24 bits
+
+// Das 256 cores: o Terminal do Mac não entende as de 24 bits. Verde e vermelho não são cor de barra: dizem que acabou ou que falhou.
+const TONS = { ciano: 80, azul: 75, roxo: 141, rosa: 211, laranja: 215, amarelo: 221, branco: 255 };
+const TONS_DO_BICHO = { ...TONS, verde: 113, cinza: 248, marrom: 137 };
+const tom = (n) => `\x1b[38;5;${n}m`;
+
+// Os outros bichos, em pontos de 18 por 6, olhando para a esquerda. "o": olho; "B": enfeite; "1" e "2": só em um dos dois
+// passos (pernas, rabo e orelha). O enfeite não pode mudar de lugar dentro da letra: cada letra só tem duas cores.
+const GATO = ['...##......##.....', '...##########..2.1', '...##o####o##..2#1', '...##########..##.', '...#############..', '...1212..2121.....'];
+const DESENHOS = {
+  calistae: { tom: 255, nome: 'Calistae', pontos: ['...##.....BB.BB...', '...########BBB...1', ...GATO.slice(2)] },
+  gato: { tom: 179, pontos: GATO },
+  cachorro: { tom: 137, pontos: ['....##########....', '.################.', '.##.##o####o##.##.', '.##.####..####.##.', '....############2.', '....1212..2121....'] },
+  coelho: { tom: 252, pontos: ['.....##....11.....', '.....##....##22...', '....##########....', '....##o####o##....', '....############..', '....1221..1221....'] },
+  sapo: { tom: 113, pontos: ['..#####....#####..', '..##o##....##o##..', '..##############..', '..##..........##..', '..##############..', '1###.2......2.###1'] },
+};
+const ENFEITE = 211;
+
+export const OPCOES = {
+  bicho: [...Object.keys(DESENHOS), 'siri'], cor: ['padrao', ...Object.keys(TONS)], corBicho: ['natural', ...Object.keys(TONS_DO_BICHO)],
+  estilo: ['cheia', 'blocos', 'fina', 'pontos', 'degrade'],
+};
+const PADRAO = { bicho: 'siri', cor: 'padrao', corBicho: 'natural', estilo: 'cheia' };
+const CAMPOS = Object.keys(PADRAO);
+const NA_LINHA = { bicho: 'bicho', cor: 'cor', corBicho: 'cor-bicho', estilo: 'estilo' }; // o nome da opção no comando
+
+// Cada estilo: a letra do cheio (d: distância até a ponta, x: posição) e a do vazio.
+const ESTILOS = {
+  cheia: { cheio: () => '█', vazio: () => '░', luz: '▒' },
+  blocos: { cheio: (d, x) => (x % 3 === 2 ? ' ' : '█'), vazio: (x) => (x % 3 === 2 ? ' ' : '░') },
+  fina: { cheio: () => '━', vazio: () => '─' },
+  pontos: { cheio: () => '●', vazio: () => '○' },
+  degrade: { cheio: (d) => (d < 2 ? '▒' : d < 5 ? '▓' : '█'), vazio: () => '░' },
+};
 
 /** Quatro linhas de `largura` letras. Dança se está vivo, cochila se faz tempo que não há novidade, cai se deu errado. */
 export function siri(giro, largura, humor = 'vivo') {
@@ -106,30 +146,60 @@ export function siri(giro, largura, humor = 'vivo') {
   return [0, 2, 4, 6].map((y) => Array.from({ length: largura }, (_, i) => PONTOS[[[0, 0], [1, 0], [0, 1], [1, 1]].reduce((s, [dx, dy], b) => s + (ponto[y + dy][i * 2 + dx] ? 1 << b : 0), 0)]).join(''));
 }
 
+/** O bicho escolhido, já com as cores: quatro linhas de `largura` letras, e em que letra ele começa. */
+export function bicho(nome, giro, largura, humor = 'vivo', cor = 'natural') {
+  const d = DESENHOS[nome];
+  const pelo = tom(TONS_DO_BICHO[cor] ?? d?.tom ?? 173);
+  if (!d) return { linhas: siri(giro, largura, humor).map((l) => `${pelo}${l}\x1b[0m`), x: 0 };
+  const folga = Math.max(0, largura - LARGURA_DO_SIRI); // em letras inteiras, por causa do enfeite
+  const p = { x: Math.round(folga / 2), alto: humor === 'festa' ? 1 : 0, passo: 0, olhos: humor === 'festa' ? 0 : null, vira: false };
+  if (humor === 'vivo') {
+    const t = giro % 64; const ida = Math.round(folga * (Math.min(t % 32, 13) / 13)); p.x = t < 32 ? ida : folga - ida;
+    p.vira = t < 32; // o rabo fica para trás
+    if (t % 32 < 14) Object.assign(p, { passo: giro % 2, olhos: t < 32 ? 1 : -1 }); // anda
+    else if (t < 32) Object.assign(p, { alto: [0, 1, 1, 0][giro % 4], olhos: 0 }); // pula
+    else Object.assign(p, { olhos: t < 46 ? -1 : t < 56 ? 1 : t % 4 ? 0 : null, passo: Math.floor(giro / 2) % 2 }); // olha, pisca e abana o rabo
+  }
+  let desenho = d.pontos.map((l) => { const c = [...l]; return p.vira ? c.reverse() : c; }).map((l) => {
+    const n = l.map((c) => (c === 'o' ? '#' : c === '1' || c === '2' ? (Number(c) - 1 === p.passo ? '#' : '.') : c));
+    if (p.olhos !== null) l.forEach((c, i) => { if (c === 'o') n[i + p.olhos] = '.'; });
+    return n;
+  });
+  if (humor === 'caiu') desenho = desenho.reverse();
+  const ponto = (x, y) => desenho[y - 2 + p.alto]?.[x - p.x * 2] ?? '.';
+  const linhas = [0, 2, 4, 6].map((y) => Array.from({ length: largura }, (_, i) => {
+    const letra = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => ponto(i * 2 + dx, y + dy));
+    const desenha = (acende) => PONTOS[letra.reduce((s, c, b) => s + (acende(c) ? 1 << b : 0), 0)];
+    const enfeites = letra.filter((c) => c === 'B').length;
+    // Enfeite, pelo e vazio na mesma letra seriam três cores: fica a da maioria.
+    if (!enfeites || (letra.includes('.') && letra.filter((c) => c === '#').length > enfeites)) return desenha((c) => c !== '.');
+    const fundo = letra.includes('#') && !letra.includes('.') ? `\x1b[48;5;${/\d+(?=m)/.exec(pelo)[0]}m` : ''; // pelo e enfeite na mesma letra
+    return `${tom(ENFEITE)}${fundo}${desenha((c) => (fundo ? c === 'B' : c !== '.'))}\x1b[0m${pelo}`;
+  }).join('')).map((l) => `${pelo}${l}\x1b[0m`);
+  return { linhas, x: p.x };
+}
+
 /**
  * Desenha o quadro: barra, linha pontilhada, % e feitos/total grandes,
  * relógio grande com o siri ao lado. A luz que corre e a dança só param quando não há novidade: animação que não para
  * nunca não diria nada. Nada passa da largura nem da altura da janela: faltando altura, saem primeiro as linhas pequenas; onde os
  * números grandes não cabem, viram texto.
  */
-export function quadro(e, { colunas = 80, linhas = 24, giro = 0, idioma } = {}) {
+export function quadro(e, { colunas = 80, linhas = 24, giro = 0, idioma, visual } = {}) {
   const f = FRASES[idioma] ?? doComputador();
+  const v = { ...PADRAO, ...visual };
   const w = Math.max(16, Math.min(52, colunas - 2));
   const p = porcento(e);
-  const cor = e.falhas || (e.acabou && e.codigo) ? '\x1b[91m' : e.acabou ? '\x1b[92m' : '\x1b[96m';
+  const cor = e.falhas || (e.acabou && e.codigo) ? '\x1b[91m' : e.acabou ? '\x1b[92m' : TONS[v.cor] ? tom(TONS[v.cor]) : '\x1b[96m';
   const forte = `\x1b[1m${cor}`;
   const corta = (t) => (t.length > w ? `${t.slice(0, w - 1)}…` : t);
-  let faixa;
-  if (p === null) {
-    const i = giro % w; // sem total: um bloco que anda, para mostrar que está vivo
-    faixa = [...'░'.repeat(w)].map((c, x) => ((x - i + w) % w < 8 ? '█' : c)).join('');
-  } else {
-    const c = Math.round((p / 100) * w);
-    faixa = '█'.repeat(c) + '░'.repeat(w - c);
-  }
+  const cheios = Math.round(((p ?? 0) / 100) * w);
+  // Sem total: um bloco que anda, para mostrar que está vivo. Terminou bem: o degradê perde a ponta clara.
+  const ate = p === null ? (x) => 8 - ((x - (giro % w) + w) % w) : (x) => (p === 100 ? w : cheios - x);
   const quieto = e.acabou || e.parado >= 120;
   const luz = (x) => !quieto && Math.abs(x - ((giro * 2) % (w + 10)) + 3) < 3;
-  const barra = [...faixa].map((c, x) => (c === '█' ? `${cor}█` : luz(x) ? `${cor}▒` : '\x1b[90m░')).join('') + '\x1b[0m';
+  const estilo = ESTILOS[v.estilo];
+  const barra = Array.from({ length: w }, (_, x) => (ate(x) > 0 ? `${cor}${estilo.cheio(ate(x) - 1, x)}` : luz(x) ? `${cor}${estilo.luz ?? estilo.vazio(x)}` : `\x1b[90m${estilo.vazio(x)}`)).join('') + '\x1b[0m';
   const pontilhado = [...'·'.repeat(w)].map((c, x) => `${luz(x) ? forte : '\x1b[0m\x1b[90m'}${c}`).join('') + '\x1b[0m';
   const falhas = e.falhas ? `, ${f.falhas(e.falhas)}` : '';
   const estado = e.acabou ? `${e.codigo === 0 ? f.certo : f.errado}${falhas}`
@@ -137,30 +207,98 @@ export function quadro(e, { colunas = 80, linhas = 24, giro = 0, idioma } = {}) 
   const contagem = e.total ? `${e.feito}/${Math.max(e.total, e.feito)}` : `${e.feito}`;
   const pct = `${p === null ? '--' : p}%`;
   const g1 = grande(pct); const g2 = grande(contagem); const g3 = grande(relogio(e.segundos));
+  const vaga = w - g3[0].length - 2;
+  const humor = e.acabou ? (e.codigo === 0 ? 'festa' : 'caiu') : quieto ? 'dormindo' : 'vivo';
+  const mascote = vaga >= LARGURA_DO_SIRI ? bicho(v.bicho, giro, vaga, humor, v.corBicho) : null;
+  // O nome vai na linha do título, embaixo do bicho; o título fica com o espaço do relógio, para não mudar de tamanho a cada passo.
+  const nome = mascote && DESENHOS[v.bicho]?.nome && `♥ ${DESENHOS[v.bicho].nome}`;
+  const comNome = (g) => {
+    if (!nome || nome.length > vaga) return corta(e.titulo);
+    const t = e.titulo.length > g ? `${e.titulo.slice(0, g - 1)}…` : e.titulo;
+    return `${t.padEnd(Math.min(g + 2 + mascote.x, w - nome.length))}\x1b[1m${tom(ENFEITE)}${nome}\x1b[0m`;
+  };
   const altura = linhas - (e.acabou ? 1 : 0); // ao terminar, o terminal precisa de uma linha para esperar o próximo comando
-  const fecha = (acima) => {
+  const fecha = (acima, titulo = corta(e.titulo)) => {
     const sobra = altura - acima.length;
-    return [...acima, ...(sobra >= 2 ? [corta(e.titulo)] : []), ...(sobra >= 3 && !e.acabou ? [`\x1b[90m${corta(e.agora)}\x1b[0m`] : []), `${cor}${corta(estado)}\x1b[0m`];
+    return [...acima, ...(sobra >= 2 ? [titulo] : []), ...(sobra >= 3 && !e.acabou ? [`\x1b[90m${corta(e.agora)}\x1b[0m`] : []), `${cor}${corta(estado)}\x1b[0m`];
   };
   const pinta = (g) => g.map((l) => `${forte}${l}\x1b[0m`);
   const vao = [4, 2].find((n) => g1[0].length + g2[0].length + n <= w); // lado a lado, se couber
   const cima = vao ? g1.map((l, i) => `${forte}${l}\x1b[0m${' '.repeat(vao)}${g2[i]}`) : [...pinta(g1), corta(`${f.progresso}: ${contagem}`)];
-  const vaga = w - g3[0].length - 2;
-  const humor = e.acabou ? (e.codigo === 0 ? 'festa' : 'caiu') : quieto ? 'dormindo' : 'vivo';
-  const bicho = vaga >= LARGURA_DO_SIRI ? siri(giro, vaga, humor).map((l) => `  ${LARANJA}${l}\x1b[0m`) : ['', '', '', ''];
-  const grandes = [barra, pontilhado, ...cima, ' '.repeat(g3[0].length) + bicho[0], ...pinta(g3).map((l, i) => l + bicho[i + 1])];
-  if (altura > grandes.length && g3[0].length <= w && g1[0].length <= w) return fecha(grandes);
+  const ao = mascote ? mascote.linhas.map((l) => `  ${l}`) : ['', '', '', ''];
+  const grandes = [barra, pontilhado, ...cima, ' '.repeat(g3[0].length) + ao[0], ...pinta(g3).map((l, i) => l + ao[i + 1])];
+  if (altura > grandes.length && g3[0].length <= w && g1[0].length <= w) return fecha(grandes, comNome(g3[0].length));
   return fecha([barra, pontilhado, `${forte}${corta(`${pct} (${relogio(e.segundos)})`)}\x1b[0m`, corta(`${f.progresso}: ${contagem}`)]);
+}
+
+/** Uma tecla no menu: devolve o menu depois dela. */
+export function tecla(m, t) {
+  const seta = /^\x1b[[O]([ABCD])$/.exec(t)?.[1];
+  if (t === '\r' || t === '\n') return { ...m, fim: 'salvar' };
+  if (t === '\x1b' || t === '\x03' || t === 'q') return { ...m, fim: 'sair' };
+  if (seta === 'A' || seta === 'B') return { ...m, linha: (m.linha + (seta === 'A' ? CAMPOS.length - 1 : 1)) % CAMPOS.length };
+  if (!seta) return m;
+  const campo = CAMPOS[m.linha]; const lista = OPCOES[campo];
+  return { ...m, visual: { ...m.visual, [campo]: lista[(lista.indexOf(m.visual[campo]) + (seta === 'C' ? 1 : lista.length - 1)) % lista.length] } };
+}
+
+/** O menu: a barra de exemplo em cima, as escolhas embaixo. Em janela baixa mostra só a linha em uso, para sobrar lugar para o bicho. */
+export function telaDeEscolha(m, { colunas = 80, linhas = 24, giro = 0, idioma } = {}) {
+  const f = FRASES[idioma] ?? doComputador();
+  const corta = (t) => (t.length > colunas - 1 ? t.slice(0, colunas - 1) : t);
+  const campos = CAMPOS.map((c, i) => (i === m.linha ? `\x1b[1m${corta(`> ${f[c].padEnd(13)} < ${m.visual[c]} >`)}\x1b[0m` : corta(`  ${f[c].padEnd(13)}   ${m.visual[c]}`)));
+  const embaixo = [...(linhas >= 17 ? campos : [campos[m.linha]]), `\x1b[90m${corta(f.ajuda)}\x1b[0m`];
+  const feito = Math.floor(giro / 3) % 96;
+  const e = { titulo: f.exemplo, feito, falhas: 0, total: 95, certo: true, agora: `ok ${feito}`, segundos: giro / 8, parado: 0 };
+  return [...quadro(e, { colunas, linhas: Math.min(12, linhas - embaixo.length), giro, idioma, visual: m.visual }), ...embaixo];
+}
+
+const simples = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const valido = (campo, valor) => OPCOES[campo].includes(valor);
+
+async function escolher(visual, salvar) {
+  const f = doComputador(); let m = { visual, linha: 0 }; let giro = 0;
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    console.log(`${f.atual}: ${CAMPOS.map((c) => `--${NA_LINHA[c]} ${visual[c]}`).join(' ')}`);
+    for (const c of CAMPOS) console.log(`--${NA_LINHA[c]}: ${OPCOES[c].join(', ')}`);
+    return;
+  }
+  const desenhar = () => process.stdout.write(`\x1b[H${telaDeEscolha(m, { colunas: process.stdout.columns, linhas: process.stdout.rows, giro }).map((x) => `${x}\x1b[K`).join('\n')}\x1b[J`);
+  process.stdout.write('\x1b[2J\x1b[3J\x1b[H\x1b[?25l'); process.stdin.setRawMode(true); process.stdin.setEncoding('utf8');
+  const vivo = setInterval(() => { giro += 1; desenhar(); }, 125); desenhar();
+  await new Promise((pronto) => process.stdin.on('data', (t) => {
+    for (const k of t.match(/\x1b[[O][A-D]|[^]/g)) if (!m.fim) m = tecla(m, k);
+    if (m.fim) pronto(); else desenhar();
+  }));
+  clearInterval(vivo); process.stdin.setRawMode(false); process.stdin.pause(); process.stdout.write('\x1b[2J\x1b[H\x1b[?25h');
+  if (m.fim === 'salvar') salvar(m.visual);
 }
 
 async function principal() {
   const f = doComputador();
   const args = process.argv.slice(2);
   const sep = args.indexOf('--');
-  if (sep < 1 || !args[sep + 1]) { console.error(f.uso); process.exit(2); }
-  const op = (n) => { const i = args.slice(0, sep).indexOf(`--${n}`); return i < 0 ? null : args[i + 1]; };
-  const regras = { contar: op('contar') && new RegExp(op('contar')), falha: op('falha') && new RegExp(op('falha')) };
+  const antes = sep < 0 ? args : args.slice(0, sep);
+  const op = (n) => { const i = antes.indexOf(`--${n}`); return i < 0 ? null : args[i + 1] ?? ''; };
   const casa = join(homedir(), '.claude', 'ferramentas', 'progresso-dados'); mkdirSync(casa, { recursive: true });
+  const preferencias = join(casa, 'preferencias.json');
+  let guardado = {}; try { guardado = JSON.parse(readFileSync(preferencias, 'utf8')) ?? {}; } catch { /* nunca escolheu */ }
+  guardado = Object.fromEntries(CAMPOS.filter((c) => valido(c, guardado[c])).map((c) => [c, guardado[c]])); // o que não existe mais não atrapalha
+  const pedido = {};
+  for (const c of CAMPOS) {
+    const valor = op(NA_LINHA[c]); if (valor === null) continue;
+    if (!valido(c, simples(valor))) { console.error(f.naoTem(NA_LINHA[c], valor, OPCOES[c].join(', '))); process.exit(2); }
+    pedido[c] = simples(valor);
+  }
+  const salvar = (escolha) => {
+    writeFileSync(preferencias, JSON.stringify(escolha, null, 1));
+    console.log(`${f.salvo}: ${CAMPOS.filter((c) => escolha[c]).map((c) => `--${NA_LINHA[c]} ${escolha[c]}`).join(' ')}`);
+  };
+  const visual = { ...PADRAO, ...guardado, ...pedido };
+  if (antes.includes('--escolher')) return escolher(visual, salvar);
+  if (antes.includes('--salvar')) return salvar({ ...guardado, ...pedido });
+  if (sep < 1 || !args[sep + 1]) { console.error(f.uso); process.exit(2); }
+  const regras = { contar: op('contar') && new RegExp(op('contar')), falha: op('falha') && new RegExp(op('falha')) };
   const historico = join(casa, 'totais.json');
   let totais = {}; try { totais = JSON.parse(readFileSync(historico, 'utf8')); } catch { /* primeira vez */ }
   const chave = `${process.cwd()}|${args[0]}`;
@@ -170,7 +308,7 @@ async function principal() {
   const log = createWriteStream(arquivo); const tty = process.stdout.isTTY;
   const desenhar = () => {
     if (!tty) return;
-    const l = quadro({ ...e, segundos: (Date.now() - inicio) / 1000, parado: (Date.now() - novidade) / 1000 }, { colunas: process.stdout.columns, linhas: process.stdout.rows, giro: giro++ });
+    const l = quadro({ ...e, segundos: (Date.now() - inicio) / 1000, parado: (Date.now() - novidade) / 1000 }, { colunas: process.stdout.columns, linhas: process.stdout.rows, giro: giro++, visual });
     process.stdout.write(`\x1b[H${l.map((x) => `${x}\x1b[K`).join('\n')}\x1b[J`); // sem quebra no fim: empurraria a barra para fora da janela
   };
   if (tty) { process.stdout.write('\x1b[2J\x1b[3J\x1b[H\x1b[?25l'); process.stdout.on('resize', () => process.stdout.write('\x1b[2J')); }

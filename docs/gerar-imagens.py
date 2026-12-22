@@ -15,7 +15,7 @@ REPOSITORIO = 'github.com/Slaythermu/barra-de-progresso-claude'
 
 # Cada cena é uma lista de [quadro, por quantos passos de 125 ms ele fica].
 CENAS = r"""
-import { quadro, siri } from './progresso.mjs';
+import { bicho, OPCOES, quadro, siri, telaDeEscolha } from './progresso.mjs';
 const total = 95; let g = 0;
 const tela = (feito, segundos, mais = {}) => quadro({ titulo: 'Testes do projeto', feito, falhas: 0, total, certo: true, agora: `ok ${feito} cadastro de clientes`, segundos, parado: 0, ...mais }, { colunas: 54, linhas: 12, giro: g++, idioma: 'pt' });
 const conta = (n, faz) => Array.from({ length: n }, (_, i) => [faz(i), 1]);
@@ -25,7 +25,14 @@ const parado = [...conta(16, (i) => tela(40 + Math.floor(i / 4), 60 + i / 8)), .
 g = 14;
 const falhou = [...conta(24, (i) => tela(60 + i, 90 + i, { falhas: i > 14 ? 1 : 0 })), [tela(95, 115, { falhas: 1, acabou: true, codigo: 1 }), 28]];
 g = 15; const andando = tela(47, 67);
-console.log(JSON.stringify({ certo, parado, falhou, prints: { andando, parado: parado[30][0], certo: certo.at(-1)[0], falhou: falhou.at(-1)[0] }, festa: siri(0, 9, 'festa') }));
+const doBicho = (visual, giro) => quadro({ titulo: 'Testes do projeto', feito: 47, falhas: 0, total, certo: true, agora: 'ok 47 cadastro de clientes', segundos: 67, parado: 0 }, { colunas: 54, linhas: 12, giro, idioma: 'pt', visual });
+const calistae = Array.from({ length: 96 }, (_, i) => quadro({ titulo: 'Testes do projeto', feito: i, falhas: 0, total, certo: true, agora: `ok ${i} cadastro de clientes`, segundos: i * 1.4, parado: 0 }, { colunas: 54, linhas: 12, giro: i, idioma: 'pt', visual: { bicho: 'calistae', cor: 'rosa' } }));
+const fim = (codigo) => quadro({ titulo: 'Testes do projeto', feito: 95, falhas: codigo, total, certo: true, acabou: true, codigo, agora: '', segundos: 134, parado: 0 }, { colunas: 54, linhas: 12, giro: 0, idioma: 'pt', visual: { bicho: 'calistae', cor: 'rosa' } });
+const humores = ['vivo', 'vivo', 'dormindo', 'festa', 'caiu'];
+const galeria = OPCOES.bicho.flatMap((n) => { const q = humores.map((h, i) => bicho(n, i ? 40 : 4, 10, h).linhas); return [0, 1, 2, 3].map((l) => (l === 3 ? n.padEnd(10) : ' '.repeat(10)) + q.map((x) => x[l]).join('')); });
+const estilos = OPCOES.estilo.flatMap((estilo, i) => [`${estilo}`, doBicho({ estilo, cor: OPCOES.cor[i + 1] }, 28)[0], '']);
+const menu = telaDeEscolha({ visual: { bicho: 'calistae', cor: 'rosa', corBicho: 'natural', estilo: 'pontos' }, linha: 0 }, { colunas: 54, linhas: 24, giro: 150, idioma: 'pt' });
+console.log(JSON.stringify({ calistae, fim: fim(0), novos: { calistae: calistae[47], bichos: galeria, estilos, escolher: menu }, certo, parado, falhou, prints: { andando, parado: parado[30][0], certo: certo.at(-1)[0], falhou: falhou.at(-1)[0] }, festa: siri(0, 9, 'festa') }));
 """
 
 def fonte(tamanho, *nomes):
@@ -44,26 +51,46 @@ def pontos(linhas):
             for b in range(4):
                 if PONTOS.index(c) >> b & 1: yield i * 2 + b % 2, j * 2 + b // 2
 
-def desenhar(linhas):
-    im = Image.new('RGB', (COLUNAS * L + 2 * MARGEM, LINHAS * A + 2 * MARGEM), FUNDO); d = ImageDraw.Draw(im)
+def cor256(n):
+    n = int(n)
+    if n >= 232: return (8 + (n - 232) * 10,) * 3
+    return tuple(0 if v == 0 else 55 + v * 40 for v in ((n - 16) // 36, (n - 16) // 6 % 6, (n - 16) % 6))
+
+def desenhar(linhas, altura=LINHAS, colunas=COLUNAS):
+    im = Image.new('RGB', (colunas * L + 2 * MARGEM, altura * A + 2 * MARGEM), FUNDO); d = ImageDraw.Draw(im)
     for j, linha in enumerate(linhas):
-        cor, i = CLARO, 0
+        cor, atras, i = CLARO, None, 0
         for codigo, c in re.findall(r'\x1b\[([\d;]*)m|(.)', linha):
             x, y = MARGEM + i * L, MARGEM + j * A
             if not c:
-                cor = {'0': CLARO, '38;5;173': LARANJA, **CORES}.get(codigo, cor); continue
+                if codigo == '0': atras = None
+                if codigo.startswith('48;5;'): atras = cor256(codigo[5:])
+                elif codigo.startswith('38;5;') and codigo != '38;5;173': cor = cor256(codigo[5:])
+                else: cor = {'0': CLARO, '38;5;173': LARANJA, **CORES}.get(codigo, cor)
+                continue
+            if atras: d.rectangle((x, y, x + L - 1, y + A - 1), fill=atras)
             if c in PONTOS:
                 for px, py in pontos([c]):
                     x0 = x + px * (L // 2 + 1); d.rectangle((x0, y + py * A // 2, x0 + L // 2 - px, y + (py + 1) * A // 2 - 1), fill=cor)
-            elif c in '░▒':
-                forca = 0.28 if c == '░' else 0.6
+            elif c in '░▒▓':
+                forca = {'░': 0.28, '▒': 0.6, '▓': 0.8}[c]
                 d.rectangle((x, y, x + L - 1, y + A - 1), fill=tuple(int(f + (k - f) * forca) for k, f in zip(cor, FUNDO)))
+            elif c in '━─': d.rectangle((x, y + A // 2 - (c == '━'), x + L - 1, y + A // 2 + (c == '━')), fill=cor)
+            elif c == '●': d.ellipse((x + 1, y + 6, x + 9, y + 14), fill=cor)
+            elif c == '○': d.ellipse((x + 1, y + 6, x + 9, y + 14), outline=cor)
             else: d.text((x, y), c, font=MONO, fill=cor)
             i += 1
     return im
 
 dados = json.loads(subprocess.run(['node', '--input-type=module', '-e', CENAS], capture_output=True, check=True, encoding='utf8').stdout)
 for nome, linhas in dados['prints'].items(): desenhar(linhas).save(f'docs/imagens/{nome}.png', optimize=True)
+for nome, linhas in dados['novos'].items(): desenhar(linhas, len(linhas), 62 if nome == 'bichos' else COLUNAS).save(f'docs/imagens/{nome}.png', optimize=True)
+
+# Animação do Calistae, para o README.
+cal = [desenhar(l) for l in dados['calistae']] + [desenhar(dados['fim'])]
+amostra = Image.new('RGB', (cal[0].width, cal[0].height * 2)); amostra.paste(cal[47]); amostra.paste(cal[-1], (0, cal[0].height))
+cal = [q.quantize(palette=amostra.quantize(64), dither=Image.Dither.NONE) for q in cal]
+cal[0].save('docs/calistae.gif', save_all=True, append_images=cal[1:], duration=[125] * 96 + [3000], loop=0, optimize=True)
 
 # Animação do README: só a primeira cena.
 quadros = [(desenhar(linhas), vezes) for linhas, vezes in dados['certo']]

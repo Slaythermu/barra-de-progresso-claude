@@ -34,7 +34,7 @@ Vale também para o aplicativo do Claude no computador, que usa a mesma configur
 1. No aplicativo, clique em **Abrir o progresso**, o link que o Claude manda na conversa, ou abra o painel **Terminal**, aba
    **Progresso**.
 2. Em cima fica a barra. Embaixo da linha pontilhada, a % e quantos já foram ("47/95"). Depois, o tempo em
-   horas:minutos:segundos, com o siri ao lado.
+   horas:minutos:segundos, com o bicho ao lado.
 3. Leia a última linha:
    - **"trabalhando, não travou"**: está andando.
    - **"sem novidade há..."**: faz mais de 2 minutos que nada muda. Pode ser uma parte lenta. Se a parte costuma ser
@@ -43,6 +43,36 @@ Vale também para o aplicativo do Claude no computador, que usa a mesma configur
 4. Para parar, clique dentro do terminal e aperte **Ctrl+C**.
 
 Fechar a janela também para o comando. Só continua o que roda em outro computador.
+
+## Escolher o bicho, as cores e o estilo
+
+### Pelo Claude
+Peça, por exemplo: "troca o bicho da barra para o Calistae, com a barra rosa". Ele salva a escolha.
+
+### Pelo menu
+1. No terminal, na pasta onde está o `progresso.mjs`, rode `node progresso.mjs --escolher`.
+2. Aperte **seta para cima** ou **para baixo** para mudar de linha: **Bicho**, **Cor da barra**, **Cor do bicho**, **Estilo**.
+3. Aperte **seta para a direita** ou **para a esquerda** para trocar. O exemplo em cima muda na hora.
+4. Aperte **Enter** para salvar, ou **Esc** para sair sem mudar nada.
+
+![O menu, com o Calistae escolhido](imagens/escolher.png)
+
+A escolha vale para todos os projetos deste computador, a partir da próxima vez que a barra abrir. Se a janela for baixa, o
+menu mostra uma linha por vez.
+
+### Só desta vez
+Ponha as opções antes do `--`: `node progresso.mjs "Testes" --bicho cachorro --cor azul --estilo pontos -- npm test`.
+
+### O que há para escolher
+- **Bicho:** `calistae`, `gato`, `cachorro`, `coelho`, `sapo`, `siri`. O Calistae é o gatinho branco de laço rosa, e o único
+  que anda com o nome embaixo.
+- **Cor da barra** (`--cor`): `padrao`, `ciano`, `azul`, `roxo`, `rosa`, `laranja`, `amarelo`, `branco`. Não há verde nem
+  vermelho: a barra fica verde quando termina bem e vermelha quando há falha, seja qual for a cor escolhida.
+- **Cor do bicho** (`--cor-bicho`): `natural`, as mesmas cores (menos `padrao`) e também `verde`, `cinza`, `marrom`.
+- **Estilo:** `cheia`, `blocos`, `fina`, `pontos`, `degrade`.
+
+### Voltar ao começo
+Rode `node progresso.mjs --salvar --bicho siri --cor padrao --cor-bicho natural --estilo cheia`.
 
 ## Pedir ao Claude
 Com o plugin, ele usa a barra sozinho. Se não usar, peça: "roda com a barra de progresso", ou escreva `/progresso:barra`.
@@ -55,7 +85,7 @@ Com o plugin, ele usa a barra sozinho. Se não usar, peça: "roda com a barra de
 ## Remover
 1. Rode `claude plugin uninstall progresso@barra-de-progresso`.
 2. Rode `claude plugin marketplace remove barra-de-progresso`.
-3. Se quiser, apague a pasta `.claude/ferramentas/progresso-dados` da sua pasta pessoal: ali ficam só as saídas guardadas.
+3. Se quiser, apague a pasta `.claude/ferramentas/progresso-dados` da sua pasta pessoal: ali ficam só as saídas guardadas e a sua escolha de bicho e cores.
 
 ## Problemas comuns
 
@@ -66,6 +96,8 @@ Com o plugin, ele usa a barra sozinho. Se não usar, peça: "roda com a barra de
 | Fica em 99% | O total é uma estimativa da última vez, e desta vez há mais passos. Vai a 100% quando acabar de verdade |
 | A contagem não anda | A barra não reconhece as linhas do seu programa. Use `--contar`, ou imprima `[feito/total] item` |
 | Os números grandes viraram texto | A janela está pequena. Aumente a altura para 12 linhas ou mais |
+| O bicho não aparece | A janela está estreita ou baixa. Precisa de umas 40 letras de largura e 11 linhas de altura. Para caber o nome do Calistae, 41 de largura |
+| O bicho branco some no fundo claro | Escolha outra **Cor do bicho**, como `cinza` |
 | Quero ver tudo que o comando escreveu | Abra `.claude/ferramentas/progresso-dados`, na sua pasta pessoal: há um arquivo `.log` por título |
 
 O arquivo `.log` guarda exatamente o que o comando escreveu. Se ele escreve senhas ou dados de pessoas, apague depois.

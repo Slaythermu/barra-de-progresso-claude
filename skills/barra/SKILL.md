@@ -1,6 +1,6 @@
 ---
 name: barra
-description: Mostra uma barra de progresso grande (%, feitos/total, relógio e um siri que dança) enquanto um comando demorado roda. Use sempre que for rodar algo que passe de uns 20 segundos (testes, compilação, instalação, publicação, cópia, envio ou conversão de muitos arquivos) e quando a pessoa perguntar se travou, quanto falta, ou pedir para acompanhar.
+description: Mostra uma barra de progresso grande (%, feitos/total, relógio e um bicho que dança) enquanto um comando demorado roda. Use sempre que for rodar algo que passe de uns 20 segundos (testes, compilação, instalação, publicação, cópia, envio ou conversão de muitos arquivos) e quando a pessoa perguntar se travou, quanto falta, ou pedir para acompanhar. Use também quando pedirem para trocar o bicho, a cor ou o estilo da barra.
 ---
 
 # Barra de progresso
@@ -31,6 +31,17 @@ A barra só se desenha em um terminal de verdade.
 3. Outro programa: `--contar "regex"` diz que linhas contam como um passo feito, `--falha "regex"` as que são falha, e
    `--total N` quantos são. As opções vêm antes do `--`.
 4. Sem total, a barra usa a quantidade da última vez que o mesmo título rodou na mesma pasta. Mantenha o título igual.
+
+## Trocar o bicho, as cores e o estilo
+
+Salve o que a pessoa pediu; o que não for citado continua como está, e vale para todos os projetos:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/progresso.mjs" --salvar --bicho calistae --cor rosa --cor-bicho natural --estilo pontos
+```
+
+Para ver as opções e a escolha atual, rode com `--escolher` na ferramenta Bash. No painel Terminal, o mesmo `--escolher` abre
+um menu com prévia, para a pessoa escolher com as setas. Não troque nada sem ela pedir.
 
 ## Trabalho que roda em outro computador
 
