@@ -5,7 +5,8 @@ Feita para acompanhar o Claude trabalhando, mas serve para qualquer comando demo
 
 ![A barra andando até 100%, com números grandes, relógio e um siri dançando ao lado](docs/demonstracao.gif)
 
-**[▶ Ver o vídeo](docs/demonstracao.mp4)** (34 segundos): andando, sem novidade, terminando bem e com problema.
+**[▶ Ver o vídeo](https://slaythermu.github.io/barra-de-progresso-claude/docs/demonstracao.mp4)** (34 segundos): andando, sem
+novidade, terminando bem e com problema.
 
 - **Serve para qualquer comando:** testes, compilação, instalação, envio de arquivos, programas seus.
 - **Não finge que está andando:** a luz e o siri só se mexem enquanto há novidade. Depois de 2 minutos sem nada novo, o

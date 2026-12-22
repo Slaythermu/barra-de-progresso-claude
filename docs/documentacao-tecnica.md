@@ -50,6 +50,12 @@ há também um teste que abre um terminal de verdade (pelo comando `script`) e c
 
 Para conferir o plugin: `claude plugin validate .`
 
+## O vídeo
+
+O GitHub não toca vídeo guardado no repositório, só oferece para baixar. Por isso o GitHub Pages está ligado (ramo `main`,
+pasta raiz), e o README aponta para o vídeo de lá. Mudou o vídeo, basta enviar: a página se atualiza sozinha em um ou dois
+minutos.
+
 ## Publicar uma versão nova
 
 1. Mude o código e os testes, e rode `npm test`.
