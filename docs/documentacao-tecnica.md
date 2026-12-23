@@ -4,7 +4,8 @@
 
 | Arquivo | Papel |
 | --- | --- |
-| `progresso.mjs` | A ferramenta inteira. Só usa o que já vem no Node |
+| `progresso.mjs` | A barra inteira. Só usa o que já vem no Node |
+| `etapas.mjs` | Opcional: transforma um arquivo de etapas em linhas `[feito/total]`, que a barra já entende |
 | `progresso.test.mjs` | Testes: `npm test` |
 | `skills/barra/SKILL.md` | O que o Claude lê para saber quando e como usar a barra |
 | `.claude-plugin/plugin.json` | Faz do repositório um plugin do Claude Code |
@@ -40,6 +41,14 @@ De onde sai o total, em ordem: `[n/total]` na saída, `Running N tests` (Playwri
 dele. Os testes já valem para qualquer bicho da lista.
 
 **Cor nova:** acrescente em `TONS` (barra e bicho) ou em `TONS_DO_BICHO` (só bicho). **Estilo novo:** acrescente em `ESTILOS`.
+
+## Trabalho por etapas
+
+`etapas.mjs` lê o arquivo uma vez por segundo e só escreve quando algo mudou, para a barra continuar sabendo se há novidade.
+Sai com 0 quando não sobra `- `, com 1 após 30 minutos sem mudança no arquivo e com 2 se o arquivo não existe.
+
+- **Arquivo sem etapa nenhuma não é fim.** Ele pode ter sido lido vazio, no meio da gravação.
+- **É um programa à parte**, e não uma opção da barra: ela continua sem saber nada sobre o comando que acompanha.
 
 ## Decisões
 

@@ -11,7 +11,7 @@ novidade, terminando bem e com problema.
 - **Serve para qualquer comando:** testes, compilação, instalação, envio de arquivos, programas seus.
 - **Não finge que está andando:** a luz e o siri só se mexem enquanto há novidade. Depois de 2 minutos sem nada novo, o
   siri fecha os olhos e a barra diz há quanto tempo está assim.
-- **Um arquivo só, sem dependências.** Precisa do [Node](https://nodejs.org) 20 ou mais novo. Windows, Mac e Linux.
+- **Sem dependências.** A barra é um arquivo só. Precisa do [Node](https://nodejs.org) 20 ou mais novo. Windows, Mac e Linux.
 
 - **Do seu jeito:** seis bichos, oito cores e cinco estilos de barra. [Veja como escolher](#escolher-o-bicho-as-cores-e-o-estilo).
 
@@ -58,6 +58,21 @@ Primeiro o título, depois as opções, depois `--` e o comando.
 
 Testes do Playwright, do Node, do pytest, do Jest e do Vitest não precisam de opção nenhuma. Em um programa seu, basta
 imprimir linhas como `[12/200] foto.jpg`.
+
+### Trabalho que não é um comando
+
+Escrever código, documentação ou revisar textos também cabe na barra. Baixe o `etapas.mjs`, faça um arquivo com uma etapa por
+linha (`x` é a feita, `-` a que falta) e vá trocando `-` por `x`:
+
+```
+x ler o projeto
+- escrever a tela
+- conferir tudo
+```
+
+```
+node progresso.mjs "Tela nova" -- node etapas.mjs etapas.txt
+```
 
 ## Escolher o bicho, as cores e o estilo
 
@@ -126,7 +141,8 @@ npx github:Slaythermu/barra-de-progresso-claude "Tests" -- npm test
 
 Playwright, Node, pytest, Jest and Vitest output is understood as is. For your own scripts, print lines like
 `[12/200] item`, or pass `--total N`, `--contar "regex"` (lines that count as a step) and `--falha "regex"` (lines that
-are failures) before the `--`.
+are failures) before the `--`. For work that is not a command, `-- node etapas.mjs steps.txt` follows a text file with one
+step per line: `x done` or `- to do`.
 
 Run `node progresso.mjs --escolher` to pick a pet (`caliztae`, `gato` cat, `cachorro` dog, `coelho` rabbit, `sapo` frog,
 `siri` crab), bar color, pet color and bar style. Use the arrow keys, then Enter to save.

@@ -54,6 +54,26 @@ No aplicativo do Claude para computador, a barra cabe no pé da coluna da direit
 
 É um clique por conversa. A barra se ajusta sozinha a cada mudança de tamanho.
 
+## Acompanhar um trabalho por etapas
+
+Serve para o que não é um comando: escrever código, documentação, revisar textos. Com o plugin, basta pedir ao Claude:
+"mostra as etapas na barra". Para fazer você mesmo:
+
+1. Baixe o [`etapas.mjs`](../etapas.mjs) e guarde na mesma pasta do `progresso.mjs`.
+2. Faça um arquivo de texto, por exemplo `etapas.txt`, com uma etapa por linha. Comece com `- ` a que falta e com `x ` a feita:
+
+   ```
+   x ler o projeto
+   - escrever a tela
+   - conferir tudo
+   ```
+
+3. No terminal, nessa pasta, rode `node progresso.mjs "Tela nova" -- node etapas.mjs etapas.txt`.
+4. A cada etapa terminada, troque o `-` por `x` e salve. A barra anda em até um segundo.
+5. Quando não sobra nenhum `-`, ela termina em verde.
+
+Linha que não começa com `x ` nem com `- ` é ignorada. Com 30 minutos sem mudança no arquivo, a barra para e avisa.
+
 ## Escolher o bicho, as cores e o estilo
 
 ### Pelo Claude
@@ -105,6 +125,7 @@ Com o plugin, ele usa a barra sozinho. Se não usar, peça: "roda com a barra de
 | Mostra `--%` e um bloco andando | A barra não sabe o total. Use `--total`, ou rode de novo: na segunda vez ela usa a quantidade da primeira |
 | Fica em 99% | O total é uma estimativa da última vez, e desta vez há mais passos. Vai a 100% quando acabar de verdade |
 | A contagem não anda | A barra não reconhece as linhas do seu programa. Use `--contar`, ou imprima `[feito/total] item` |
+| "Não achei o arquivo de etapas" | O caminho está errado. Confira o nome e a pasta do arquivo de etapas |
 | Os números grandes viraram texto | A janela está pequena. Aumente a altura para 12 linhas ou mais |
 | O bicho não aparece | A janela está estreita ou baixa. Precisa de umas 40 letras de largura e 11 linhas de altura. Para caber o nome do Caliztae, 41 de largura |
 | O bicho branco some no fundo claro | Escolha outra **Cor do bicho**, como `cinza` |

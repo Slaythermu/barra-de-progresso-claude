@@ -1,7 +1,7 @@
 {
   "name": "progresso",
   "displayName": "Barra de progresso",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Barra de progresso grande para comandos demorados: %, contagem, relógio e um bicho que dança enquanto o trabalho anda (siri, gato, cachorro, coelho, sapo ou o gatinho Caliztae).",
   "author": { "name": "Bruno Silva", "url": "https://github.com/Slaythermu" },
   "homepage": "https://github.com/Slaythermu/barra-de-progresso-claude",

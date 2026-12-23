@@ -33,6 +33,18 @@ A barra só se desenha em um terminal de verdade.
    `--total N` quantos são. As opções vêm antes do `--`.
 4. Sem total, a barra usa a quantidade da última vez que o mesmo título rodou na mesma pasta. Mantenha o título igual.
 
+## Trabalho seu que não é um comando
+
+Escrever código ou documentação por muito tempo também pode ir na barra. Faça um arquivo de texto com uma etapa por linha
+(`x feita` ou `- a fazer`), fora do projeto da pessoa, e rode:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/progresso.mjs" "Titulo curto" -- node "${CLAUDE_PLUGIN_ROOT}/etapas.mjs" caminho/das-etapas.txt
+```
+
+Troque `-` por `x` assim que cada etapa terminar. A barra acaba sozinha quando não sobra `- `, e para com erro após 30 minutos
+sem mudança no arquivo.
+
 ## Trocar o bicho, as cores e o estilo
 
 Salve o que a pessoa pediu; o que não for citado continua como está, e vale para todos os projetos:

@@ -1,7 +1,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bicho, contar, medir, OPCOES, porcento, quadro, relogio, siri, tecla, telaDeEscolha } from './progresso.mjs';
@@ -209,6 +209,35 @@ test('desenha em um terminal de verdade, do começo ao fim', { skip: process.pla
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /TERMINOU, TUDO CERTO|DONE, ALL GOOD/);
   assert.match(r.stdout, /trabalhando, não travou|working, not stuck/); assert.match(r.stdout, /\x1b\[38;5;173m/, 'o siri apareceu');
   assert.ok(r.stdout.endsWith('\x1b[?25h\n') || r.stdout.includes('\x1b[?25h'), 'devolve o cursor');
+});
+
+// --- a barra por etapas, para trabalho que não é comando
+const etapas = join(import.meta.dirname, 'etapas.mjs'); const lista = join(casa, 'etapas.txt');
+
+test('etapas: anda quando o arquivo muda e termina quando não sobra nada a fazer', async () => {
+  writeFileSync(lista, 'x ler\n- escrever\n- conferir\n');
+  const p = spawn(process.execPath, [etapas, lista]); let saida = ''; p.stdout.setEncoding('utf8');
+  const fim = new Promise((r) => p.on('close', r));
+  const espera = (texto) => new Promise((r) => { const ver = (t = '') => { saida += t; if (saida.includes(texto)) { p.stdout.off('data', ver); r(); } }; p.stdout.on('data', ver); ver(); });
+  await espera('[1/3] escrever');
+  writeFileSync(lista, ''); await new Promise((r) => setTimeout(r, 1500)); // vazio no meio da gravação não é fim
+  assert.equal(p.exitCode, null, 'arquivo vazio não termina o trabalho');
+  writeFileSync(lista, '\uFEFFx ler\r\nx escrever\r\n- conferir\r\n'); await espera('[2/3] conferir'); // como o Bloco de Notas salva
+  writeFileSync(lista, 'x ler\nx escrever\nx conferir\n'); await espera('[3/3] conferir');
+  assert.equal(await fim, 0);
+});
+
+test('etapas: dentro da barra, termina certo e conta todas', () => {
+  writeFileSync(lista, 'Anotação solta, que não é etapa\nx ler\nx escrever\n');
+  const r = rodar(ferramenta, 'Etapas', '--', 'node', etapas, lista);
+  assert.equal(r.status, 0); assert.match(r.stdout, /Etapas: (certo, 2 feitos, 0 falhas|ok, 2 done, 0 failed)/);
+});
+
+test('etapas: trabalho abandonado para com aviso, e arquivo que não existe é explicado', () => {
+  writeFileSync(lista, '- nunca feita\n'); const antiga = new Date(Date.now() - 31 * 60_000); utimesSync(lista, antiga, antiga);
+  const parado = rodar(etapas, lista); assert.equal(parado.status, 1); assert.match(parado.stdout, /30 minut/);
+  const falta = rodar(etapas, join(casa, 'nao-existe.txt')); assert.equal(falta.status, 2); assert.match(falta.stderr, /nao-existe\.txt/); assert.ok(!falta.stderr.includes('at '), 'sem mensagem técnica');
+  assert.equal(rodar(etapas).status, 2);
 });
 
 test('a versão é a mesma no plugin e no pacote', () => {
